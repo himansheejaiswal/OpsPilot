@@ -1,0 +1,64 @@
+
+services:
+  opspilot-backend:
+    build: .
+    container_name: opspilot-container
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: sqlite:////app/data/opspilot.db
+      KUBERNETES_API_URL: https://host.docker.internal:6443
+      KUBERNETES_TOKEN_FILE: /run/secrets/opspilot-k8s/token
+      KUBERNETES_CA_FILE: /run/secrets/opspilot-k8s/ca.crt
+      OLLAMA_URL: http://host.docker.internal:11434/api/generate
+    volumes:
+      - opspilot-data:/app/data
+      - ${USERPROFILE}/.aws:/root/.aws:ro
+      - ${USERPROFILE}/.opspilot-k8s:/run/secrets/opspilot-k8s:ro
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: opspilot-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    depends_on:
+      - opspilot-backend
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: opspilot-grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    container_name: opspilot-jaeger
+    ports:
+      - "16686:16686"
+      - "4317:4317"
+      - "4318:4318"
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    restart: unless-stopped
+
+volumes:
+  opspilot-data:
+    external: true
+
+  prometheus-data:
+    external: true
+    name: 8d880ad877203e812a0fef4128f164aa7ac457773f409dc992412d7d17251f8a
+
+  grafana-data:
+    external: true
+    name: h_grafana-data

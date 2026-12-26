@@ -1,0 +1,14 @@
+
+psutil
+fastapi[standard]
+sqlalchemy
+prometheus-client
+opentelemetry-api
+opentelemetry-sdk
+opentelemetry-instrumentation-fastapi
+opentelemetry-exporter-otlp
+boto3
+kubernetes
+scikit-learn
+pandas
+numpy

@@ -1,0 +1,426 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1120">
+    <title>OpsPilot | Operations Console</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-shell">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <a class="brand" href="#">
+                <span class="brand-icon">O</span>
+                <span>
+                    <strong>OpsPilot</strong>
+                    <small>INTELLIGENT OPERATIONS</small>
+                </span>
+            </a>
+
+            <div class="sidebar-label">WORKSPACE</div>
+            <nav class="side-nav">
+                <a class="nav-link active" href="#overview">◈ <span>Overview</span></a>
+                <a class="nav-link" href="#incidents">◉ <span>Incidents</span></a>
+                <a class="nav-link" href="#alerts">⚑ <span>Active Alerts</span></a>
+                <a class="nav-link" href="#infrastructure">▦ <span>Infrastructure</span></a>
+                <a class="nav-link" href="#history">◷ <span>Alert History</span></a>
+            </nav>
+
+            <div class="sidebar-label">OBSERVABILITY</div>
+            <a class="nav-link" href="http://localhost:3000" target="_blank" rel="noopener">
+                ◫ <span>Grafana Dashboard</span> ↗
+            </a>
+
+            <div class="sidebar-bottom">
+                <div class="sidebar-status">
+                    <span class="live-dot"></span>
+                    <span>Local monitoring</span>
+                </div>
+                <small>OpsPilot · Development Environment</small>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- HEADER -->
+            <header class="topbar">
+                <div>
+                    <div class="eyebrow">OPERATIONS / DASHBOARD</div>
+                    <h1>Operations Overview</h1>
+                    <p>Monitor infrastructure, investigate incidents and manage system health.</p>
+                </div>
+
+                <div class="topbar-right">
+                    <div class="connection-pill" id="connection">
+                        Checking backend connection...
+                    </div>
+                    <div class="updated-label">
+                        <span class="live-dot"></span>
+                        Live monitoring
+                    </div>
+                </div>
+            </header>
+            <div id="verdict" role="status">
+                <div><strong id="verdict-title">Checking your system…</strong><span id="verdict-text"></span></div>
+                <a href="#incidents">View incidents</a>
+            </div>
+
+            <!-- SYSTEM OVERVIEW -->
+            <section id="overview" class="dashboard-section">
+                <div class="section-heading">
+                    <div>
+                        <div class="eyebrow">SYSTEM TELEMETRY</div>
+                        <h2>System Health</h2>
+                        <p>Current resource utilization across the monitored system.</p>
+                    </div>
+                    <span class="refresh-label">Auto-refresh · 5 seconds</span>
+                </div>
+
+                <div class="metric-grid">
+                    <article class="metric-card">
+                        <div class="metric-top">
+                            <span>Processor (CPU)</span>
+                            <span class="metric-icon">⌁</span>
+                        </div>
+                        <p id="cpu" class="metric-value">Loading...</p>
+                        <div class="progress-bar">
+                            <div id="cpu-bar" class="progress-fill"></div>
+                        </div>
+                        <small>How busy the processor is</small>
+                    </article>
+
+                    <article class="metric-card">
+                        <div class="metric-top">
+                            <span>Memory (RAM)</span>
+                            <span class="metric-icon">▤</span>
+                        </div>
+                        <p id="ram" class="metric-value">Loading...</p>
+                        <div class="progress-bar">
+                            <div id="ram-bar" class="progress-fill"></div>
+                        </div>
+                        <small>Memory in use</small>
+                    </article>
+
+                    <article class="metric-card">
+                        <div class="metric-top">
+                            <span>Disk space</span>
+                            <span class="metric-icon">▣</span>
+                        </div>
+                        <p id="disk" class="metric-value">Loading...</p>
+                        <div class="progress-bar">
+                            <div id="disk-bar" class="progress-fill"></div>
+                        </div>
+                        <small>Storage in use</small>
+                    </article>
+
+                    <article class="metric-card status-metric">
+                        <div class="metric-top">
+                            <span>Resource health</span>
+                            <span class="metric-icon">✧</span>
+                        </div>
+                        <p id="status" class="metric-value">Loading...</p>
+                        <small>Based on current resource use</small>
+                    </article>
+                </div>
+            </section>
+
+            <!-- INCIDENTS -->
+            <section id="incidents" class="dashboard-section">
+                <div class="section-heading">
+                    <div>
+                        <div class="eyebrow">INCIDENT RESPONSE</div>
+                        <h2>Incident Management</h2>
+                        <p>Track, prioritize and investigate correlated incidents.</p>
+                    </div>
+                    <span id="incident-updated" class="refresh-label">Loading incident data...</span>
+                </div>
+
+                <div class="summary-grid">
+                    <article class="summary-card">
+                        <span>Total incidents</span>
+                        <strong id="incident-total">Loading...</strong>
+                    </article>
+                    <article class="summary-card">
+                        <span>Open incidents</span>
+                        <strong id="incident-open">Loading...</strong>
+                    </article>
+                    <article class="summary-card">
+                        <span>Resolved incidents</span>
+                        <strong id="incident-resolved">Loading...</strong>
+                    </article>
+                    <article class="summary-card critical-summary">
+                        <span>Critical (incl. resolved)</span>
+                        <strong id="incident-critical">Loading...</strong>
+                    </article>
+                    <article class="summary-card warning-summary">
+                        <span>Warnings (incl. resolved)</span>
+                        <strong id="incident-warning">Loading...</strong>
+                    </article>
+                </div>
+
+                <div class="content-grid incident-grid">
+                    <article class="panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Incident Queue</h3>
+                                <p>Select an incident to inspect its details.</p>
+                            </div>
+                            <span class="panel-tag">MOST URGENT FIRST</span>
+                        </div>
+                        <div id="filters">
+                            <button type="button" data-f="open" aria-pressed="true">Open</button>
+                            <button type="button" data-f="crit" aria-pressed="false">Critical</button>
+                            <button type="button" data-f="done" aria-pressed="false">Resolved</button>
+                            <button type="button" data-f="all" aria-pressed="false">All</button>
+                        </div>
+                        <div id="incident-list" data-filter="open">Loading incidents...</div>
+                    </article>
+
+                    <article class="panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Incident Details</h3>
+                                <p>Linked alerts and incident information.</p>
+                            </div>
+                        </div>
+
+                        <div id="incident-detail">
+                            Select an incident from the queue.
+                        </div>
+
+                        <div id="rca-panel" style="display: none;">
+                            <hr>
+                            <div class="panel-heading">
+                                <div>
+                                    <div class="eyebrow">AI INVESTIGATION</div>
+                                    <h3>Root Cause Analysis</h3>
+                                </div>
+                                <span class="panel-tag">LOCAL AI</span>
+                            </div>
+
+                            <p id="rca-status">Select an incident to view its RCA.</p>
+
+                            <button id="run-rca-button" type="button">
+                                Run AI RCA
+                            </button>
+
+                            <div id="rca-result"></div>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- ALERTS -->
+            <section id="alerts" class="dashboard-section">
+                <div class="section-heading">
+                    <div>
+                        <div class="eyebrow">EVENT MANAGEMENT</div>
+                        <h2>Active Alerts</h2>
+                        <p>Current alerts requiring attention.</p>
+                    </div>
+                </div>
+                <article class="panel">
+                    <div id="alert-list">Loading alerts...</div>
+                </article>
+            </section>
+
+            <!-- INFRASTRUCTURE -->
+            <section id="infrastructure" class="dashboard-section">
+                <div class="section-heading">
+                    <div>
+                        <div class="eyebrow">INFRASTRUCTURE</div>
+                        <h2>Cloud & Kubernetes</h2>
+                        <p>Connection and resource information from integrated environments.</p>
+                    </div>
+                </div>
+
+                <div class="content-grid">
+                    <article class="panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>AWS Cloud Monitoring</h3>
+                                <p>Cloud account and EC2 information.</p>
+                            </div>
+                            <span class="panel-tag">AWS</span>
+                        </div>
+
+                        <div class="summary-grid infrastructure-grid">
+                            <div class="summary-card">
+                                <span>Connection</span>
+                                <strong id="aws-connection">Checking...</strong>
+                            </div>
+                            <div class="summary-card">
+                                <span>Region</span>
+                                <strong id="aws-region">Loading...</strong>
+                            </div>
+                            <div class="summary-card">
+                                <span>EC2 Instances</span>
+                                <strong id="ec2-count">Loading...</strong>
+                            </div>
+                        </div>
+
+                        <h4 class="subheading">EC2 Instance Details</h4>
+                        <div id="ec2-list">Loading EC2 instances...</div>
+                        <p id="aws-updated" class="muted-note">AWS data not loaded yet.</p>
+                    </article>
+
+                    <article class="panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Kubernetes Monitoring</h3>
+                                <p>Cluster, workload and deployment health.</p>
+                            </div>
+                            <span class="panel-tag">K8S</span>
+                        </div>
+
+                        <div class="summary-grid infrastructure-grid">
+                            <div class="summary-card">
+                                <span>Connection</span>
+                                <strong id="k8s-connection">Checking...</strong>
+                            </div>
+                            <div class="summary-card">
+                                <span>Namespaces</span>
+                                <strong id="k8s-namespaces">Loading...</strong>
+                            </div>
+                            <div class="summary-card">
+                                <span>Nodes</span>
+                                <strong id="k8s-nodes">Loading...</strong>
+                            </div>
+                            <div class="summary-card">
+                                <span>Running Pods</span>
+                                <strong id="k8s-pods">Loading...</strong>
+                            </div>
+                            <div class="summary-card">
+                                <span>Deployments</span>
+                                <strong id="k8s-deployments">Loading...</strong>
+                            </div>
+                            <div class="summary-card">
+                                <span>Pod Restarts</span>
+                                <strong id="k8s-restarts">Loading...</strong>
+                            </div>
+                        </div>
+
+                        <p id="k8s-updated" class="muted-note">Kubernetes data not loaded yet.</p>
+                    </article>
+                </div>
+
+                <div class="content-grid infrastructure-details">
+                    <article class="panel">
+                        <h3>Kubernetes Nodes</h3>
+                        <div id="k8s-node-list">Loading nodes...</div>
+                    </article>
+                    <article class="panel">
+                        <h3>Kubernetes Pods</h3>
+                        <div id="k8s-pod-list">Loading pods...</div>
+                    </article>
+                    <article class="panel">
+                        <h3>Kubernetes Deployments</h3>
+                        <div id="k8s-deployment-list">Loading deployments...</div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- ALERT HISTORY -->
+            <section id="history" class="dashboard-section">
+                <div class="section-heading">
+                    <div>
+                        <div class="eyebrow">AUDIT & HISTORY</div>
+                        <h2>Alert History</h2>
+                        <p>Previously recorded alert events and their statuses.</p>
+                    </div>
+                </div>
+                <article class="panel">
+                    <div id="history-list">Loading history...</div>
+                </article>
+            </section>
+
+            <footer class="footer">
+                <span>OpsPilot · AI-Powered IT Operations & Incident Response</span>
+                <span>Monitoring · Detection · Diagnosis · Response</span>
+            </footer>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+    (function () {
+        const $ = id => document.getElementById(id);
+        function decorate(card, text) {
+            const severity = (text.match(/Severity: (\w+)/) || [])[1] || "UNKNOWN";
+            const status = (text.match(/Status: (\w+)/) || [])[1] || "UNKNOWN";
+            card.dataset.severity = severity;
+            card.dataset.status = status;
+            const lines = card.querySelectorAll("p");
+            lines[0].textContent = "";
+            [severity, status].forEach(word => {
+                const badge = document.createElement("span");
+                badge.className = "badge " + word;
+                badge.textContent = word;
+                lines[0].appendChild(badge);
+            });
+            lines[1].textContent = lines[1].textContent.replace(/(\d{4}-\d\d-\d\d) (\d\d:\d\d):\d\d/g,
+                (m, d, t) => new Date(d + "T" + t).toLocaleString("en-IN",
+                    { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }));
+            card.addEventListener("click", event => {
+                if (event.target.tagName !== "BUTTON") card.querySelector("button").click();
+            });
+        }
+        $("filters").addEventListener("click", event => {
+            const chosen = event.target.dataset.f;
+            if (!chosen) return;
+            $("incident-list").dataset.filter = chosen;
+            $("filters").querySelectorAll("button").forEach(button =>
+                button.setAttribute("aria-pressed", button.dataset.f === chosen));
+        });
+        function update() {
+            const health = $("status").textContent.trim().toUpperCase();
+            $("status").className = "metric-value " + (health === "NORMAL" ? "ok"
+                : health === "CRITICAL" ? "bad" : health === "LOADING..." ? "" : "warn");
+            let critical = 0;
+            document.querySelectorAll("#incident-list .card").forEach(card => {
+                const text = card.textContent;
+                if (!card.dataset.status) decorate(card, text);
+                const done = card.dataset.status === "RESOLVED";
+                const crit = !done && card.dataset.severity === "CRITICAL";
+                card.classList.toggle("done", done);
+                card.classList.toggle("crit", crit);
+                if (crit) critical++;
+            });
+            const open = $("incident-open").textContent.trim();
+            let state = "", title = "Checking your system…", note = "";
+            if ($("connection").textContent.includes("Disconnected")) {
+                state = "bad"; title = "Backend is disconnected";
+                note = "The numbers below may be out of date. Check that the API server is running.";
+            } else if (open === "Unavailable") {
+                state = "warn"; title = "Incident data is unavailable";
+                note = "Open incidents cannot be checked right now.";
+            } else if (/^\d+$/.test(open)) {
+                if (critical) {
+                    state = "bad"; title = "Critical incidents open: " + critical;
+                    note = "Start with the red items. Total open incidents: " + open + ".";
+                } else if (+open) {
+                    state = "warn"; title = "Open incidents: " + open;
+                    note = "No critical ones in the queue. Review when you can.";
+                } else {
+                    state = "good"; title = "No open incidents";
+                    note = "Nothing is waiting for you.";
+                }
+            }
+            $("verdict").className = state;
+            $("verdict-title").textContent = title;
+            $("verdict-text").textContent = note;
+        }
+        const watcher = new MutationObserver(update);
+        ["connection", "status", "incident-open", "incident-list"].forEach(id =>
+            watcher.observe($(id), { childList: true }));
+        update();
+    })();
+    </script>
+</body>
+</html>
