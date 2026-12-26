@@ -1,4 +1,4 @@
-# OpsPilot â€” AI-Powered IT Operations & Incident Response
+# OpsPilot AI-Powered IT Operations & Incident Response
 
 **Domain:** Cloud-Native AIOps
 **Platform:** Python, FastAPI, Docker, Kubernetes
